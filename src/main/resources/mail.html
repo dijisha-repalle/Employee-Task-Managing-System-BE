@@ -1,12 +1,11 @@
-String htmlBody = """
-<h3>Task Alert - %s</h3>
-<p><b>Unassigned tasks:</b> %d</p>
-<ul>
-    %s
-</ul>
-<p><b>Employees with no tasks:</b> %d</p>
-<ul>
-    %s
-</ul>
-<p>Please assign tasks to keep everyone productive!</p>
-""".formatted(LocalDateTime.now(), unassignedTasks.size(), /* build list */);
+Hi Team,
+
+Below are the task details.
+
+Unassigned tasks:
+%s
+
+Employees with no tasks:
+%s
+
+Please assign tasks to keep everyone productive.

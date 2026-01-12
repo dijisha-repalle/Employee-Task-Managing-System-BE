@@ -80,4 +80,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    public List<Employee> getAllWorkers() {
+        return employeeRepository.findByRole(Role.EMPLOYEE);
+    }
+
+
 }

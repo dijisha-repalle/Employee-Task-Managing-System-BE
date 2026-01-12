@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Optional;
 
+import static com.example.SpringDemoMavenApplication.Constants.EmployeeConstants.DELETED_EMPLOYEE;
+
 @RestController
 @RequestMapping("/employee")
 public class EmployeeController {
@@ -20,52 +22,53 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
-   @PostMapping
-   public ResponseEntity<Employee> createUser(@RequestBody Employee emp){
-        Employee employee=employeeService.createEmployee(emp);
+    @PostMapping
+    public ResponseEntity<Employee> createUser(@RequestBody Employee emp) {
+        Employee employee = employeeService.createEmployee(emp);
         return new ResponseEntity<>(employee, HttpStatus.CREATED);
     }
 
     @GetMapping
-    public ResponseEntity<List<Employee>> getAllEmployee(){
-        List<Employee> employeeList=employeeService.getAllEmployes();
-        return new ResponseEntity<List<Employee>>(employeeList,HttpStatus.OK);
+    public ResponseEntity<List<Employee>> getAllEmployee() {
+        List<Employee> employeeList = employeeService.getAllEmployes();
+        return new ResponseEntity<>(employeeList, HttpStatus.OK);
     }
 
+    @GetMapping("/workers")
+    public ResponseEntity<List<Employee>> findAllWorkers() {
+        List<Employee> e1 = employeeService.getAllWorkers();
+        return new ResponseEntity<>(e1, HttpStatus.OK);
+    }
 
-   @GetMapping("/{empId}")
-   public ResponseEntity<Optional<Employee>> findByEmployeeId(@PathVariable Long empId){
-        Optional<Employee> employee=employeeService.getByID(empId);
-        return new ResponseEntity<>(employee,HttpStatus.OK);
+    @GetMapping("/{empId}")
+    public ResponseEntity<Optional<Employee>> findByEmployeeId(@PathVariable Long empId) {
+        Optional<Employee> employee = employeeService.getByID(empId);
+        return new ResponseEntity<>(employee, HttpStatus.OK);
     }
 
     @DeleteMapping("/{empId}")
-    public ResponseEntity<String> deleteEmp(@PathVariable Long empId){
+    public ResponseEntity<String> deleteEmp(@PathVariable Long empId) {
         employeeService.deleteEmployee(empId);
-        return new ResponseEntity<>("Employee successfully deleted",HttpStatus.OK);
+        return new ResponseEntity<>(DELETED_EMPLOYEE, HttpStatus.OK);
     }
 
 
     @PutMapping("/{empId}")
-    public ResponseEntity<Employee> updateEmp(@PathVariable Long empId,
-                                           @RequestBody Employee emp){
+    public ResponseEntity<Employee> updateEmp(@PathVariable Long empId, @RequestBody Employee emp) {
         emp.setId(empId);
         Employee updatedEmp = employeeService.updtaeEmployee(emp);
         return new ResponseEntity<>(updatedEmp, HttpStatus.OK);
     }
 
     @GetMapping("/dept")
-    public ResponseEntity<List<Employee>> findEmployeeByDept(@RequestParam String department){
-        List<Employee> employee=employeeService.getByDeptId(department);
-        return new ResponseEntity<>(employee,HttpStatus.OK);
+    public ResponseEntity<List<Employee>> findEmployeeByDept(@RequestParam String department) {
+        List<Employee> employee = employeeService.getByDeptId(department);
+        return new ResponseEntity<>(employee, HttpStatus.OK);
 
     }
 
     @GetMapping("/paginated")
-    public ResponseEntity<Page<Employee>> getEmployeesPaginated(
-            @RequestParam int page,
-            @RequestParam int size,
-            @RequestParam String sortBy) {
+    public ResponseEntity<Page<Employee>> getEmployeesPaginated(@RequestParam int page, @RequestParam int size, @RequestParam String sortBy) {
 
         Page<Employee> employees = employeeService.getEmployeesWithPagination(page, size, sortBy);
         return new ResponseEntity<>(employees, HttpStatus.OK);

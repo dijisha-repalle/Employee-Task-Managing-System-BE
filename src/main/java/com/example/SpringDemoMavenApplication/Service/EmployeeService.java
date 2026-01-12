@@ -24,4 +24,6 @@ public interface EmployeeService {
     List<Employee> getEmployeeWithNoTask();
 
     List<String> getManagersAndAdminsEmails();
+
+    List<Employee> getAllWorkers();
 }
