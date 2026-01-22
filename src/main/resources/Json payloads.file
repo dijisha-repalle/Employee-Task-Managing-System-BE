@@ -1,0 +1,24 @@
+POST API for TASk:
+
+1.{
+          "title": "Prepare Sales Report",
+          "description": "Compile and analyze sales numbers for Q4",
+          "dueDate": "2025-12-01",
+          "priority": "HIGH",
+          "comment": "Waiting for input from marketing team"
+
+        }
+
+  2.{
+      "title": "DSA Training",
+      "description": "Arrange a training calendar",
+      "dueDate": "2026-01-20",
+      "status": "TODO",
+      "priority": "LOW",
+      "assignedToId": 10,
+      "assignedById": 9,
+      "comment": "Schedule on weekends"
+    }
+
+
+

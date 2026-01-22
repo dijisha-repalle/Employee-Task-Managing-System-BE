@@ -6,6 +6,7 @@ import com.example.SpringDemoMavenApplication.Exception.TaskNotFoundException;
 import com.example.SpringDemoMavenApplication.Model.*;
 import com.example.SpringDemoMavenApplication.Repository.EmployeeRepository;
 import com.example.SpringDemoMavenApplication.Repository.TaskRepository;
+import com.example.SpringDemoMavenApplication.Service.EmailService;
 import com.example.SpringDemoMavenApplication.Service.TaskService;
 import org.springframework.stereotype.Service;
 
@@ -21,9 +22,12 @@ public class TaskServiceImpl implements TaskService {
 
     private final EmployeeRepository employeeRepository;
 
-    public TaskServiceImpl(TaskRepository taskRepository, EmployeeRepository employeeRepository) {
+    private final EmailService emailService;
+
+    public TaskServiceImpl(TaskRepository taskRepository, EmployeeRepository employeeRepository, EmailService emailService) {
         this.taskRepository = taskRepository;
         this.employeeRepository = employeeRepository;
+        this.emailService = emailService;
     }
 
     /**
@@ -47,13 +51,39 @@ public class TaskServiceImpl implements TaskService {
         task1.setTitle(task.getTitle());
         task1.setDescription(task.getDescription());
         task1.setDueDate(task.getDueDate());
+        task1.setPriority(task.getPriority());
+        task1.setComment(task.getComment());
+
+        // If IDs are provided, assign at creation time
+        if (task.getAssignedToId() != null && task.getAssignedById() != null) {
+            Employee assignedTo = employeeRepository.findById(task.getAssignedToId())
+                    .orElseThrow(() -> new EmployeeNotFoundexception(ASSIGNEE_NOT_FOUND));
+            Employee assignedBy = employeeRepository.findById(task.getAssignedById())
+                    .orElseThrow(() -> new EmployeeNotFoundexception(ASSIGNER_NOT_FOUND));
+
+            // Reuse the same validation rules as manual assignment
+            validateAssignment(assignedBy, assignedTo, task1);
+
+            task1.setAssignedTo(assignedTo);
+            task1.setAssignedBy(assignedBy);
+        }
+
+        // Initial status remains TODO; employee can later move to IN_PROGRESS / COMPLETED
         task1.setStatus(TaskStatus.TODO);
 
-        // New task starts unassigned
-        task1.setAssignedTo(null);
-        task1.setAssignedBy(null);
+        Task savedTask = taskRepository.save(task1);
 
-        return taskRepository.save(task1);
+        // Send email notification if task was assigned
+        if (savedTask.getAssignedTo() != null && savedTask.getAssignedBy() != null) {
+            try {
+                emailService.sendTaskAssignmentEmail(savedTask.getAssignedTo(), savedTask, savedTask.getAssignedBy());
+            } catch (Exception e) {
+                // Log error but don't fail the task creation if email fails
+                System.err.println("Failed to send assignment email: " + e.getMessage());
+            }
+        }
+
+        return savedTask;
 
     }
 
@@ -86,7 +116,17 @@ public class TaskServiceImpl implements TaskService {
         task.setAssignedBy(assignedBy);
         task.setStatus(TaskStatus.IN_PROGRESS);
 
-        return taskRepository.save(task);
+        Task savedTask = taskRepository.save(task);
+
+        // Send email notification to employee
+        try {
+            emailService.sendTaskAssignmentEmail(assignedTo, savedTask, assignedBy);
+        } catch (Exception e) {
+            // Log error but don't fail the assignment if email fails
+            System.err.println("Failed to send assignment email: " + e.getMessage());
+        }
+
+        return savedTask;
     }
 
     private void validateAssignment(Employee assignedBy, Employee assignedTo, Task task) {

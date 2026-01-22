@@ -1,7 +1,5 @@
 package com.example.SpringDemoMavenApplication.Model;
 
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -11,6 +9,11 @@ public class CreateTaskRequestDTO {
     private String title;
     private String description;
     private LocalDate dueDate;
-    @Enumerated(EnumType.STRING)
-    private TaskStatus status;
+
+    // Optional: assign at creation time
+    private Long assignedToId;
+    private Long assignedById;
+
+    private TaskPriority priority;
+    private String comment;
 }
