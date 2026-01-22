@@ -13,7 +13,7 @@ public class TaskAlertScheduler {
 
     private final TaskService taskService;
     private final EmployeeService employeeService;
-    private final EmailService emailService;  // or SlackService
+    private final EmailService emailService;
 
     public TaskAlertScheduler(TaskService taskService, EmployeeService employeeService, EmailService emailService) {
         this.taskService = taskService;
@@ -21,8 +21,7 @@ public class TaskAlertScheduler {
         this.emailService = emailService;
     }
 
-    // Runs every 5 hours (e.g., 00:00, 05:00, 10:00, 15:00, 20:00)
-    @Scheduled(cron = "0 */2 * * * *")
+    @Scheduled(cron = "0 0 3 * * *")
     public void sendIdleResourcesAlert() {
 
         List<Task> unassignedTasks = taskService.getUnassignedTasks();
@@ -53,11 +52,16 @@ public class TaskAlertScheduler {
 
         // Get all managers + admins
         List<String> recipients = employeeService.getManagersAndAdminsEmails();
-        System.out.println("Sending email to: " + employeeService.getManagersAndAdminsEmails());
+
+        // Skip if there are no managers/admins configured
+        if (recipients == null || recipients.isEmpty()) {
+            return;
+        }
+
+        System.out.println("Sending email to: " + recipients);
         // Send simple plain-text email
         emailService.sendPlainTextEmail(recipients, "Task Alert: Idle Tasks & Free Employees", message.toString());
 
-        // Optional: Send to Slack channel instead
-        // slackService.sendMessage("#task-alerts", message.toString());
+
     }
 }

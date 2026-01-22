@@ -85,5 +85,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepository.findByRole(Role.EMPLOYEE);
     }
 
+    @Override
+    public List<Employee> getAllRoles() {
+        return employeeRepository.findAll();
+    }
+
 
 }

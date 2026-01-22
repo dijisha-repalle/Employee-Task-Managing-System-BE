@@ -31,6 +31,9 @@ public class Task {
     @JoinColumn(name = "assigned_by")
     private Employee assignedBy;
 
+    @Enumerated(EnumType.STRING)
     private TaskPriority priority;
+
+    private String comment;
 
 }

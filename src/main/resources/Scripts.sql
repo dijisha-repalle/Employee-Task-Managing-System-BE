@@ -6,6 +6,9 @@ CREATE TABLE task (
     due_date DATE,
     status VARCHAR(50) DEFAULT 'PENDING',
 
+    priority VARCHAR(50),
+    comment TEXT,
+
     assigned_to BIGINT,
     assigned_by BIGINT,
 
